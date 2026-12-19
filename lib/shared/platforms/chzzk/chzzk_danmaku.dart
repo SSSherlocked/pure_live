@@ -6,6 +6,7 @@ import 'package:pure_live/core/models/live_message.dart';
 import 'package:pure_live/core/network/http_client.dart';
 import 'package:pure_live/core/network/web_socket_util.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class ChzzkDanmakuArgs {
   const ChzzkDanmakuArgs({required this.chatChannelId, this.channelId = ''});
@@ -37,7 +38,7 @@ class ChzzkDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! ChzzkDanmakuArgs || args.chatChannelId.trim().isEmpty) {
-      onClose?.call('CHZZK：没有可用的聊天频道');
+      onClose?.call(i18n('danmaku_status_no_room', args: {'site': i18n('site_chzzk')}));
       return;
     }
     _args = args;
@@ -69,7 +70,7 @@ class ChzzkDanmaku extends LiveDanmaku {
         final token = await _accessToken(generation);
         if (!_running || generation != _generation) return;
         if (token == null) {
-          onClose?.call('CHZZK：拿不到聊天访问令牌');
+          onClose?.call(i18n('danmaku_status_no_token', args: {'site': i18n('site_chzzk')}));
           return;
         }
         final servers = await _sessionServers(generation);
@@ -81,17 +82,17 @@ class ChzzkDanmaku extends LiveDanmaku {
         if (!refused) {
           attempt = 0;
         } else if (++_refusals > _maxRefusals) {
-          onClose?.call('CHZZK：加入被拒');
+          onClose?.call(i18n('danmaku_status_login_refused', args: {'site': i18n('site_chzzk')}));
           return;
         } else {
           markDisconnected();
-          onReconnect?.call('CHZZK 加入被拒，正在重试');
+          onReconnect?.call(i18n('danmaku_status_login_retrying', args: {'site': i18n('site_chzzk')}));
           attempt++;
         }
       } catch (error) {
         if (generation != _generation) return;
         CoreLog.error('CHZZK chat failed: $error');
-        onReconnect?.call('CHZZK 弹幕连接失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_chzzk')}));
         attempt++;
       }
       if (!_running || generation != _generation) return;
@@ -181,7 +182,7 @@ class ChzzkDanmaku extends LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call('与服务器断开连接，正在尝试重连');
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (error) {
         if (generation != _generation) return;

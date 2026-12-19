@@ -55,7 +55,7 @@ class SoopSite extends LiveSite
 
   @override
   Future<List<LiveCategory>> getCategores(int page, int pageSize) async {
-    List<LiveCategory> categories = [LiveCategory(id: "1", name: "热门", children: [])];
+    List<LiveCategory> categories = [LiveCategory(id: "1", name: i18n('live_category_hot'), children: [])];
 
     List<Future> futures = [];
     for (var item in categories) {

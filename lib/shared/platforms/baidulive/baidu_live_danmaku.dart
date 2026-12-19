@@ -42,7 +42,7 @@ class BaiduLiveDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! BaiduLiveDanmakuArgs || args.chatListUrl.trim().isEmpty) {
-      onClose?.call('百度直播：没有可用的弹幕列表');
+      onClose?.call(i18n('danmaku_status_no_params', args: {'site': i18n('site_baidulive')}));
       return;
     }
     _args = args;
@@ -74,7 +74,7 @@ class BaiduLiveDanmaku extends LiveDanmaku {
       } catch (error) {
         if (generation != _generation) return;
         CoreLog.error('Baidu Live chat poll failed: $error');
-        onReconnect?.call('百度直播弹幕拉取失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_baidulive')}));
       }
       if (!_running || generation != _generation) return;
       await Future<void>.delayed(_args.pollInterval);
@@ -212,7 +212,7 @@ class BaiduLiveDanmaku extends LiveDanmaku {
     if (text == null) return null;
     return LiveMessage(
       type: LiveMessageType.chat,
-      userName: userName.isEmpty ? '百度用户' : userName,
+      userName: userName.isEmpty ? i18n('danmaku_user_anonymous') : userName,
       userId: userId,
       message: text,
       messageId: messageId,

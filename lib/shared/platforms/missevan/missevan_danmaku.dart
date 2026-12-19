@@ -9,6 +9,7 @@ import 'package:pure_live/core/models/live_message.dart';
 import 'package:pure_live/core/network/http_client.dart';
 import 'package:pure_live/core/network/web_socket_util.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class MissevanDanmakuArgs {
   const MissevanDanmakuArgs({required this.roomId, this.url});
@@ -38,7 +39,7 @@ class MissevanDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! MissevanDanmakuArgs || args.roomId.trim().isEmpty) {
-      onClose?.call('猫耳 FM：没有可用的房间');
+      onClose?.call(i18n('danmaku_status_no_room', args: {'site': i18n('site_missevan')}));
       return;
     }
     _args = args;
@@ -67,7 +68,11 @@ class MissevanDanmaku extends LiveDanmaku {
         final session = await _session(generation);
         if (!_running || generation != _generation) return;
         if (session == null) {
-          onClose?.call('猫耳 FM：拿不到游客会话${_lastFailure.isEmpty ? '' : '（$_lastFailure）'}');
+          onClose?.call(
+            _lastFailure.isEmpty
+                ? i18n('danmaku_status_no_token', args: {'site': i18n('site_missevan')})
+                : i18n('danmaku_status_no_token_detail', args: {'site': i18n('site_missevan'), 'detail': _lastFailure}),
+          );
           return;
         }
         await _runSocket(session, generation);
@@ -75,7 +80,7 @@ class MissevanDanmaku extends LiveDanmaku {
       } catch (error) {
         if (generation != _generation) return;
         CoreLog.error('Missevan chat failed: $error');
-        onReconnect?.call('猫耳 FM 弹幕连接失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_missevan')}));
         attempt++;
       }
       if (!_running || generation != _generation) return;
@@ -161,7 +166,7 @@ class MissevanDanmaku extends LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call('与服务器断开连接，正在尝试重连');
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (error) {
         if (generation != _generation) return;

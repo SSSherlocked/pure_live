@@ -181,10 +181,10 @@ class HuyaSite
   @override
   Future<List<LiveCategory>> getCategores(int page, int pageSize) async {
     List<LiveCategory> categories = [
-      LiveCategory(id: "1", name: "网游", children: []),
-      LiveCategory(id: "2", name: "单机", children: []),
-      LiveCategory(id: "8", name: "娱乐", children: []),
-      LiveCategory(id: "3", name: "手游", children: []),
+      LiveCategory(id: "1", name: i18n('live_category_online_games'), children: []),
+      LiveCategory(id: "2", name: i18n('live_category_pc_games'), children: []),
+      LiveCategory(id: "8", name: i18n('live_category_entertainment'), children: []),
+      LiveCategory(id: "3", name: i18n('live_category_mobile_games'), children: []),
     ];
 
     for (var item in categories) {

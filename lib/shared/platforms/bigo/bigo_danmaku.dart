@@ -8,6 +8,7 @@ import 'package:pure_live/core/models/live_message.dart';
 import 'package:pure_live/core/network/http_client.dart';
 import 'package:pure_live/core/network/web_socket_util.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class BigoDanmakuArgs {
   const BigoDanmakuArgs({required this.siteId, required this.ownerId, required this.roomId});
@@ -44,7 +45,7 @@ class BigoDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! BigoDanmakuArgs || args.roomId.trim().isEmpty) {
-      onClose?.call('BIGO LIVE：没有可用的弹幕参数');
+      onClose?.call(i18n('danmaku_status_no_params', args: {'site': i18n('site_bigo')}));
       return;
     }
     _args = args;
@@ -87,17 +88,17 @@ class BigoDanmaku extends LiveDanmaku {
           _uid = '';
           _uidToken = '';
           if (++_refusals > _maxRefusals) {
-            onClose?.call('BIGO：登录被拒');
+            onClose?.call(i18n('danmaku_status_login_refused', args: {'site': i18n('site_bigo')}));
             return;
           }
           markDisconnected();
-          onReconnect?.call('BIGO 登录被拒，正在重试');
+          onReconnect?.call(i18n('danmaku_status_login_retrying', args: {'site': i18n('site_bigo')}));
           attempt++;
         }
       } catch (error) {
         if (generation != _generation) return;
         CoreLog.error('BIGO chat failed: $error');
-        onReconnect?.call('BIGO 弹幕连接失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_bigo')}));
         attempt++;
         _uid = '';
         _uidToken = '';
@@ -139,7 +140,7 @@ class BigoDanmaku extends LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call('与服务器断开连接，正在尝试重连');
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (error) {
         if (generation != _generation) return;

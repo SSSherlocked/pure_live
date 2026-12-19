@@ -6,6 +6,7 @@ import 'package:pure_live/core/models/live_message.dart';
 import 'package:pure_live/core/network/web_socket_util.dart';
 import 'package:pure_live/shared/platforms/fc2live/fc2_api.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class Fc2LiveDanmakuArgs {
   const Fc2LiveDanmakuArgs({required this.channelId});
@@ -45,7 +46,7 @@ class Fc2LiveDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! Fc2LiveDanmakuArgs || args.channelId.trim().isEmpty) {
-      onClose?.call('FC2 LIVE：没有可用的弹幕参数');
+      onClose?.call(i18n('danmaku_status_no_params', args: {'site': i18n('site_fc2live')}));
       return;
     }
     _args = args;
@@ -84,7 +85,7 @@ class Fc2LiveDanmaku extends LiveDanmaku {
       } catch (error) {
         if (generation != _generation) return;
         CoreLog.error('FC2 LIVE chat failed: $error');
-        onReconnect?.call('FC2 弹幕连接失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_fc2live')}));
         attempt++;
       }
       if (!_running || generation != _generation) return;
@@ -119,7 +120,7 @@ class Fc2LiveDanmaku extends LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call('与服务器断开连接，正在尝试重连');
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (error) {
         if (generation != _generation) return;

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:pure_live/core/utils/i18n.dart';
 
 /// Current YY H5 service protocol version published by the YY web client.
 const yyH5ServiceProtocolVersion = '3.2.10';
@@ -478,7 +479,7 @@ class YyProtocolSession {
     }
     if (message.isEmpty) return null;
     return YyChatMessage(
-      userName: userName.isEmpty ? 'YY用户' : userName,
+      userName: userName.isEmpty ? i18n('danmaku_user_anonymous') : userName,
       message: message,
       topSid: messageTopSid,
       subSid: messageSubSid,

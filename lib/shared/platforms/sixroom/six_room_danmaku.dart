@@ -9,6 +9,7 @@ import 'package:pure_live/core/models/live_message.dart';
 import 'package:pure_live/core/network/http_client.dart';
 import 'package:pure_live/core/network/web_socket_util.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class SixRoomDanmakuArgs {
   const SixRoomDanmakuArgs({required this.roomId, required this.userId});
@@ -52,7 +53,7 @@ class SixRoomDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! SixRoomDanmakuArgs || args.userId.trim().isEmpty) {
-      onClose?.call('六间房：没有可用的弹幕参数');
+      onClose?.call(i18n('danmaku_status_no_params', args: {'site': i18n('site_sixroom')}));
       return;
     }
     _args = args;
@@ -91,7 +92,7 @@ class SixRoomDanmaku extends LiveDanmaku {
       } catch (error) {
         if (generation != _generation) return;
         CoreLog.error('Six Rooms chat failed: $error');
-        onReconnect?.call('六间房弹幕连接失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_sixroom')}));
         attempt++;
       }
       if (!_running || generation != _generation) return;
@@ -153,7 +154,7 @@ class SixRoomDanmaku extends LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call('与服务器断开连接，正在尝试重连');
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (error) {
         if (generation != _generation) return;
@@ -202,7 +203,7 @@ class SixRoomDanmaku extends LiveDanmaku {
         _heartbeat?.cancel();
         _heartbeat = Timer(const Duration(seconds: 1), () => _startHeartbeat());
       } else if (content == 'login.failed') {
-        onReconnect?.call('六间房登录失败，正在换服务器重试');
+        onReconnect?.call(i18n('danmaku_status_login_retrying', args: {'site': i18n('site_sixroom')}));
       }
       return;
     }
@@ -212,7 +213,7 @@ class SixRoomDanmaku extends LiveDanmaku {
     final flag = payload['flag']?.toString() ?? '';
     if (flag != '001') {
       if (_terminalFlags.contains(flag)) {
-        onClose?.call('六间房聊天被拒绝：flag $flag');
+        onClose?.call(i18n('danmaku_status_login_refused_detail', args: {'site': i18n('site_sixroom'), 'detail': 'flag $flag'}));
       }
       return;
     }
@@ -261,7 +262,7 @@ class SixRoomDanmaku extends LiveDanmaku {
     final sentAt = seconds == null || seconds <= 0 ? null : DateTime.fromMillisecondsSinceEpoch(seconds * 1000);
     return LiveMessage(
       type: LiveMessageType.chat,
-      userName: userName.isEmpty ? '六间房用户' : userName,
+      userName: userName.isEmpty ? i18n('danmaku_user_anonymous') : userName,
       userId: userId,
       message: text,
       sentAt: sentAt,

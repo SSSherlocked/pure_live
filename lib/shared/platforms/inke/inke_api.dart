@@ -10,6 +10,7 @@ import 'package:pure_live/core/network/request_scope.dart';
 import 'package:pure_live/shared/platforms/live_directory.dart';
 import 'package:pure_live/core/models/live_play_quality.dart';
 import 'package:pure_live/core/network/site_transport_failure.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 enum InkeFailure { transport, access, rateLimited, service, notFound, schema, cancelled, mediaUnavailable }
 
@@ -230,7 +231,7 @@ class InkeApi {
         areaType: 'showcase',
         areaId: _text(group['tab_key']),
         areaName: _text(group['channel_name']),
-        typeName: '映客官网精选',
+        typeName: i18n('inke_featured'),
       ),
   ];
 

@@ -5,6 +5,7 @@ import 'package:pure_live/core/logging/core_log.dart';
 import 'package:pure_live/core/models/live_message.dart';
 import 'package:pure_live/core/network/web_socket_util.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class ShowroomDanmakuArgs {
   const ShowroomDanmakuArgs({required this.roomId, required this.host, required this.key});
@@ -29,7 +30,7 @@ class ShowroomDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! ShowroomDanmakuArgs || args.host.trim().isEmpty || args.key.trim().isEmpty) {
-      onClose?.call('SHOWROOM：没有可用的评论服务器或键');
+      onClose?.call(i18n('danmaku_status_no_params', args: {'site': i18n('site_showroom')}));
       return;
     }
     _args = args;
@@ -59,7 +60,7 @@ class ShowroomDanmaku extends LiveDanmaku {
       } catch (error) {
         if (generation != _generation) return;
         CoreLog.error('SHOWROOM chat failed: $error');
-        onReconnect?.call('SHOWROOM 弹幕连接失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_showroom')}));
         attempt++;
       }
       if (!_running || generation != _generation) return;
@@ -87,7 +88,7 @@ class ShowroomDanmaku extends LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call('与服务器断开连接，正在尝试重连');
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (error) {
         if (generation != _generation) return;

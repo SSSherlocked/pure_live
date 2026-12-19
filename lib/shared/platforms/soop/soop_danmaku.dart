@@ -62,7 +62,7 @@ class SoopDanmaku implements LiveDanmaku {
   Future<void> start(dynamic args) async {
     CoreLog.d("SoopDanmaku start");
     if (args == null) {
-      onClose?.call("服务器连接失败");
+      onClose?.call(i18n('danmaku_status_server_failed'));
       return;
     }
     // Close a previous socket before opening a new one; harmless when nothing
@@ -108,11 +108,11 @@ class SoopDanmaku implements LiveDanmaku {
       },
       onReconnect: () {
         markDisconnected();
-        onReconnect?.call("与服务器断开连接，正在尝试重连");
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (e) {
         markDisconnected();
-        onClose?.call("服务器连接失败 $e");
+        onClose?.call(i18n('danmaku_status_server_failed_detail', args: {'detail': '$e'}));
       },
     );
     webScoketUtils?.connect();

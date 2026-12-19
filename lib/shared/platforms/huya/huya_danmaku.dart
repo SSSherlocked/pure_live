@@ -11,6 +11,7 @@ import 'package:pure_live/shared/platforms/huya/huya_utils.dart';
 import 'package:pure_live/core/tars/codec/tars_input_stream.dart';
 import 'package:pure_live/core/tars/codec/tars_output_stream.dart';
 import 'package:pure_live/core/tars/game_event_message_board_panel.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 // ignore_for_file: no_leading_underscores_for_local_identifiers
 
@@ -121,12 +122,12 @@ class HuyaDanmaku implements LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call("与服务器断开连接，正在尝试重连");
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (e) {
         if (generation != _generation) return;
         markDisconnected();
-        onClose?.call("服务器连接失败$e");
+        onClose?.call(i18n('danmaku_status_server_failed_detail', args: {'detail': '$e'}));
       },
     );
     await webScoketUtils?.connect();
@@ -262,7 +263,7 @@ class HuyaDanmaku implements LiveDanmaku {
       }
       final mine = danmakuArgs.uid;
       if (presenterUid == 0 || presenterUid == mine) {
-        onClose?.call("直播已结束");
+        onClose?.call(i18n('danmaku_notice_live_ended'));
         await stop();
       }
     }

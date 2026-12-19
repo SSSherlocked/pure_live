@@ -14,6 +14,7 @@ import 'package:pure_live/shared/platforms/kugoulive/kugou_live_api.dart';
 import 'package:pure_live/shared/platforms/kugoulive/kugou_live_danmaku.dart';
 import 'package:pure_live/shared/platforms/kugoulive/kugou_live_link.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class KugouLiveLinkDanmaku extends LiveDanmaku {
   KugouLiveLinkDanmaku();
@@ -64,7 +65,7 @@ class KugouLiveLinkDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! KugouLiveDanmakuArgs || args.roomId.trim().isEmpty) {
-      onClose?.call('酷狗直播：没有可用的房间');
+      onClose?.call(i18n('danmaku_status_no_room', args: {'site': i18n('site_kugoulive')}));
       return;
     }
     _args = args;
@@ -100,7 +101,7 @@ class KugouLiveLinkDanmaku extends LiveDanmaku {
         if (!_usableToken()) await _dispatch(generation);
         if (!_running || generation != _generation) return;
         if (_endpoints.isEmpty || _token == null) {
-          onClose?.call('酷狗直播：拿不到聊天地址或令牌');
+          onClose?.call(i18n('danmaku_status_no_token', args: {'site': i18n('site_kugoulive')}));
           return;
         }
         final endpoint = _endpoints[attempt % _endpoints.length];
@@ -109,7 +110,7 @@ class KugouLiveLinkDanmaku extends LiveDanmaku {
       } catch (error) {
         if (generation != _generation) return;
         CoreLog.error('Kugou Live chat failed: $error');
-        onReconnect?.call('酷狗直播弹幕连接失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_kugoulive')}));
         attempt++;
       }
       if (!_running || generation == _generation) {
@@ -160,7 +161,7 @@ class KugouLiveLinkDanmaku extends LiveDanmaku {
         if (response is! Map) continue;
         final code = _int(response['code']);
         if (code != 0) {
-          onClose?.call('酷狗直播：调度器拒绝（code $code ${response['msg'] ?? ''}）');
+          onClose?.call(i18n('danmaku_status_login_refused_detail', args: {'site': i18n('site_kugoulive'), 'detail': 'code $code ${response['msg'] ?? ''}'}));
           return;
         }
         final data = response['data'];
@@ -225,7 +226,7 @@ class KugouLiveLinkDanmaku extends LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call('与服务器断开连接，正在尝试重连');
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (error) {
         if (generation != _generation) return;
@@ -330,7 +331,7 @@ class KugouLiveLinkDanmaku extends LiveDanmaku {
           if (errorNo == _tokenRejected) _token = null;
           _refusals++;
           if (_refusals > _maxRefusals) {
-            onClose?.call('酷狗直播：登录被拒（errorno $errorNo ${_text(map['msg'])}）');
+            onClose?.call(i18n('danmaku_status_login_refused_detail', args: {'site': i18n('site_kugoulive'), 'detail': 'errorno $errorNo ${_text(map['msg'])}'}));
           }
           // A manual `_socket?.close()` here would never report back through
           // `onClose`; end this round so `_runSocket` closes the socket and

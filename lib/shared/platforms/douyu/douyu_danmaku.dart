@@ -9,6 +9,7 @@ import 'package:pure_live/core/logging/core_log.dart';
 import 'package:pure_live/core/models/live_message.dart';
 import 'package:pure_live/core/network/web_socket_util.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class DouyuDanmaku implements LiveDanmaku {
   DouyuDanmaku({bool Function()? filterSuspectedAutomatedMessages})
@@ -78,12 +79,12 @@ class DouyuDanmaku implements LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call("与服务器断开连接，正在尝试重连");
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (e) {
         if (generation != _generation) return;
         markDisconnected();
-        onClose?.call("服务器连接失败$e");
+        onClose?.call(i18n('danmaku_status_server_failed_detail', args: {'detail': '$e'}));
       },
     );
     await webScoketUtils?.connect();
@@ -130,7 +131,7 @@ class DouyuDanmaku implements LiveDanmaku {
           liveMsg = LiveMessage(
             type: LiveMessageType.notice,
             userName: '',
-            message: '直播已结束',
+            message: i18n('danmaku_notice_live_ended'),
             color: LiveMessageColor.white,
           );
         } else if (type == "chatmsg") {

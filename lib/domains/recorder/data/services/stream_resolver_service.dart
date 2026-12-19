@@ -86,7 +86,7 @@ class ResolvedRecordStream {
   /// instead of guessing from the URL shape.
   final LiveStreamFacts? facts;
 
-  String get lineLabel => '线路${lineIndex + 1}';
+  String get lineLabel => i18n('toolbox_line', args: {'index': '${lineIndex + 1}'});
 }
 
 typedef RecorderLiveSiteResolver = LiveSite Function(String platform);

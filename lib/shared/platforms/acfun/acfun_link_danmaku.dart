@@ -11,6 +11,7 @@ import 'package:pure_live/core/network/web_socket_util.dart';
 import 'package:pure_live/shared/platforms/acfun/acfun_danmaku.dart';
 import 'package:pure_live/shared/platforms/acfun/acfun_protobuf.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class AcfunLinkDanmaku extends LiveDanmaku {
   AcfunLinkDanmaku();
@@ -55,11 +56,11 @@ class AcfunLinkDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! AcfunDanmakuArgs) {
-      onClose?.call('AcFun：没有可用的弹幕参数');
+      onClose?.call(i18n('danmaku_status_no_params', args: {'site': i18n('site_acfun')}));
       return;
     }
     if (args.security.isEmpty || args.tickets.isEmpty) {
-      onClose?.call('AcFun：缺少 acSecurity 或票据');
+      onClose?.call(i18n('acfun_danmaku_missing_ticket'));
       return;
     }
     _args = args;
@@ -94,7 +95,7 @@ class AcfunLinkDanmaku extends LiveDanmaku {
       } catch (error) {
         if (generation != _generation) return;
         CoreLog.error('AcFun link failed: $error');
-        onReconnect?.call('AcFun 弹幕连接失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_acfun')}));
         attempt++;
       }
       if (!_running || generation != _generation) return;
@@ -107,7 +108,7 @@ class AcfunLinkDanmaku extends LiveDanmaku {
     final args = _args!;
     _securityKey = _security(args.security);
     if (_securityKey == null) {
-      onClose?.call('AcFun：acSecurity 不是 Base64 的 AES-128 密钥');
+      onClose?.call(i18n('acfun_danmaku_bad_key'));
       return;
     }
     _sessionKey = null;
@@ -135,7 +136,7 @@ class AcfunLinkDanmaku extends LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call('与服务器断开连接，正在尝试重连');
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (error) {
         if (generation != _generation) return;
@@ -368,7 +369,7 @@ class AcfunLinkDanmaku extends LiveDanmaku {
   Future<void> _refresh(Completer<void> ended, String reason) async {
     final refresh = _args?.refresh;
     if (refresh == null || _refreshes >= _maxRefreshes) {
-      onClose?.call('AcFun 弹幕结束：$reason');
+      onClose?.call(i18n('danmaku_status_ended', args: {'site': i18n('site_acfun'), 'detail': reason}));
       if (!ended.isCompleted) ended.complete();
       return;
     }

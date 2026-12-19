@@ -159,6 +159,11 @@ const Map<String, String> liveQualityDisplayKeys = <String, String>{
   '720P 清晰': 'live_quality_720p',
   '480P 流畅': 'live_quality_480p',
   '360P 极速': 'live_quality_360p',
+  '高码率': 'live_quality_high_bitrate',
+  '标准': 'live_quality_standard',
+  '低清': 'live_quality_low',
+  '轮播': 'live_quality_carousel',
+  '未知清晰度': 'live_quality_unknown',
 };
 
 /// [label] as the current locale spells it; anything the normalizer did not

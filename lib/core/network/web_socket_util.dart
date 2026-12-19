@@ -3,6 +3,7 @@ import 'dart:io' as io;
 
 import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 typedef WebSocketConnector = WebSocketChannel Function(
   String endpoint, {
@@ -289,7 +290,7 @@ class WebScoketUtils {
     if (reconnectTime == 0) onReconnect?.call();
 
     if (reconnectTime >= maxReconnectTime) {
-      onClose?.call('重连超过最大次数，与服务器断开连接：$message');
+      onClose?.call(i18n('danmaku_status_retries_exhausted_detail', args: {'detail': '$message'}));
       unawaited(close());
       return;
     }

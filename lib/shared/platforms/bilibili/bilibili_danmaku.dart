@@ -15,6 +15,7 @@ import 'package:pure_live/core/models/live_message.dart';
 import 'package:pure_live/core/utils/type_cast.dart';
 import 'package:pure_live/core/network/web_socket_util.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class BilibiliGift {
   const BilibiliGift({
@@ -137,7 +138,7 @@ class BiliBiliDanmaku implements LiveDanmaku {
         if (attempt < 2) await Future<void>.delayed(Duration(milliseconds: 500 * (attempt + 1)));
       }
       if (_stopped || danmakuArgs.token.isEmpty) {
-        onClose?.call("弹幕连接信息仍在更新，请稍后刷新房间");
+        onClose?.call(i18n('danmaku_status_info_updating'));
         return;
       }
     }
@@ -168,12 +169,12 @@ class BiliBiliDanmaku implements LiveDanmaku {
       onReconnect: () {
         _authTimer?.cancel();
         markDisconnected();
-        onReconnect?.call("与服务器断开连接，正在尝试重连");
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (e) {
         _authTimer?.cancel();
         markDisconnected();
-        onClose?.call("服务器连接失败$e");
+        onClose?.call(i18n('danmaku_status_server_failed_detail', args: {'detail': '$e'}));
       },
     );
     await webScoketUtils?.connect();
@@ -463,7 +464,7 @@ class BiliBiliDanmaku implements LiveDanmaku {
         if (guard != null) onMessage?.call(guard);
       } else if (cmd == "WARNING" || cmd == "CUT_OFF") {
         final reason = obj["msg"]?.toString().trim() ?? '';
-        final lead = cmd == "WARNING" ? "直播间收到警告" : "直播被切断";
+        final lead = i18n(cmd == "WARNING" ? 'danmaku_notice_room_warning' : 'danmaku_notice_stream_cut');
         onMessage?.call(
           LiveMessage(
             type: LiveMessageType.notice,

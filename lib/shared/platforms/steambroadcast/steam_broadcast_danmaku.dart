@@ -4,6 +4,7 @@ import 'package:pure_live/core/logging/core_log.dart';
 import 'package:pure_live/core/models/live_message.dart';
 import 'package:pure_live/core/network/http_client.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class SteamBroadcastDanmakuArgs {
   const SteamBroadcastDanmakuArgs({required this.steamId, this.broadcastId = ''});
@@ -26,7 +27,7 @@ class SteamBroadcastDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! SteamBroadcastDanmakuArgs || args.steamId.trim().isEmpty) {
-      onClose?.call('Steam 广播：没有可用的弹幕参数');
+      onClose?.call(i18n('danmaku_status_no_params', args: {'site': i18n('site_steambroadcast')}));
       return;
     }
     _args = args;
@@ -60,7 +61,7 @@ class SteamBroadcastDanmaku extends LiveDanmaku {
         if (generation != _generation) return;
         failures++;
         CoreLog.error('Steam broadcast chat failed: $error');
-        onReconnect?.call('Steam 广播弹幕连接失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_steambroadcast')}));
         if (failures >= _maxFailuresBeforeResolve) {
           _broadcastId = '';
           failures = 0;
@@ -191,7 +192,7 @@ class SteamBroadcastDanmaku extends LiveDanmaku {
         messages.add(
           LiveMessage(
             type: LiveMessageType.chat,
-            userName: name is String && name.trim().isNotEmpty ? name.trim() : 'Steam 用户',
+            userName: name is String && name.trim().isNotEmpty ? name.trim() : i18n('danmaku_user_anonymous'),
             userId: steamId,
             message: trimmed,
             color: LiveMessageColor.white,

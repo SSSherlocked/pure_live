@@ -68,7 +68,7 @@ class BaseController extends GetxController {
     if (exception is String) return exception;
     String msg = exception.toString().replaceAll("Exception:", "").trim();
     if (msg.isEmpty) {
-      msg = "未知错误，请重试";
+      msg = i18n('unknown_error_retry');
     }
     return msg;
   }

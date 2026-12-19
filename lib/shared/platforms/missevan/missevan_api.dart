@@ -10,6 +10,7 @@ import 'missevan_danmaku.dart';
 import 'package:pure_live/core/network/request_scope.dart';
 import 'package:pure_live/core/models/live_play_quality.dart';
 import 'package:pure_live/core/network/site_transport_failure.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 enum MissevanFailure { transport, access, rateLimited, service, notFound, schema, cancelled, qualityUnavailable }
 
@@ -179,7 +180,7 @@ class MissevanApi {
         areaType: type,
         areaId: '$id',
         areaName: name,
-        typeName: '猫耳 FM',
+        typeName: i18n('site_missevan'),
         areaPic: _picture(tab['icon_url']),
       );
     }

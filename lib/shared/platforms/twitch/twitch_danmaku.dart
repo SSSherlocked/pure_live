@@ -77,11 +77,11 @@ class TwitchDanmaku implements LiveDanmaku {
       },
       onReconnect: () {
         markDisconnected();
-        onReconnect?.call("与服务器断开连接，正在尝试重连");
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (e) {
         markDisconnected();
-        onClose?.call("服务器连接失败$e");
+        onClose?.call(i18n('danmaku_status_server_failed_detail', args: {'detail': '$e'}));
       },
     );
     await webScoketUtils?.connect();

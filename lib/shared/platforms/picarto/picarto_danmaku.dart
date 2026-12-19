@@ -6,6 +6,7 @@ import 'package:pure_live/core/models/live_message.dart';
 import 'package:pure_live/core/network/http_client.dart';
 import 'package:pure_live/core/network/web_socket_util.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class PicartoDanmakuArgs {
   const PicartoDanmakuArgs({required this.channelName});
@@ -33,7 +34,7 @@ class PicartoDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! PicartoDanmakuArgs || args.channelName.trim().isEmpty) {
-      onClose?.call('Picarto：没有可用的频道');
+      onClose?.call(i18n('danmaku_status_no_room', args: {'site': i18n('site_picarto')}));
       return;
     }
     _args = args;
@@ -61,7 +62,7 @@ class PicartoDanmaku extends LiveDanmaku {
         final token = await _requestToken(generation);
         if (!_running || generation != _generation) return;
         if (token == null) {
-          onClose?.call('Picarto：拿不到聊天令牌');
+          onClose?.call(i18n('danmaku_status_no_token', args: {'site': i18n('site_picarto')}));
           return;
         }
         final refreshed = await _runSocket(token, generation);
@@ -69,7 +70,7 @@ class PicartoDanmaku extends LiveDanmaku {
         if (!refreshed) {
           _refreshes++;
           if (_refreshes > _maxTokenRefreshes) {
-            onClose?.call('Picarto：聊天令牌反复被拒');
+            onClose?.call(i18n('danmaku_status_login_refused', args: {'site': i18n('site_picarto')}));
             return;
           }
         } else {
@@ -78,7 +79,7 @@ class PicartoDanmaku extends LiveDanmaku {
       } catch (error) {
         if (generation != _generation) return;
         CoreLog.error('Picarto chat failed: $error');
-        onReconnect?.call('Picarto 弹幕连接失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_picarto')}));
         attempt++;
       }
       if (!_running || generation != _generation) return;
@@ -123,7 +124,7 @@ class PicartoDanmaku extends LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call('与服务器断开连接，正在尝试重连');
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (error) {
         if (generation != _generation) return;
@@ -239,8 +240,8 @@ class PicartoDanmaku extends LiveDanmaku {
     final message = !elsewhere
         ? text
         : text.isEmpty
-        ? '打赏给 $receiver'
-        : '打赏给 $receiver：$text';
+        ? i18n('picarto_tip_to', args: {'name': receiver})
+        : i18n('picarto_tip_to_message', args: {'name': receiver, 'text': text});
     return LiveMessage(
       type: LiveMessageType.superChat,
       userName: _scalar(line['n']),
@@ -280,7 +281,7 @@ class PicartoDanmaku extends LiveDanmaku {
     final from = _scalar(raid['n']).trim();
     final to = _scalar(raid['rn']).trim();
     if (from.isEmpty || to.isEmpty) return null;
-    return '$from 突袭了 $to';
+    return i18n('picarto_raid', args: {'from': from, 'to': to});
   }
 
   String? _subscriptionText(Object? subscription) {
@@ -294,13 +295,17 @@ class PicartoDanmaku extends LiveDanmaku {
     final level = name(subscription['slvl']);
     final gifted = _truthy(subscription['sg']);
     final anonymous = _truthy(subscription['ag']);
-    if (level.isNotEmpty) return '$sender 开通了 $channel 的 $level 级订阅';
+    if (level.isNotEmpty) {
+      return i18n('picarto_subscription_level', args: {'name': sender, 'channel': channel, 'level': level});
+    }
     if (gifted) {
       final receiver = name(subscription['gn']);
-      return receiver.isEmpty ? '$sender 赠送了 $channel 的订阅' : '$sender 赠送了 $channel 的订阅给 $receiver';
+      return receiver.isEmpty
+          ? i18n('picarto_subscription_gift', args: {'name': sender, 'channel': channel})
+          : i18n('picarto_subscription_gift_to', args: {'name': sender, 'channel': channel, 'receiver': receiver});
     }
-    if (anonymous) return '匿名订阅了 $channel，$months 个月';
-    return '$sender 订阅了 $channel，$months 个月';
+    if (anonymous) return i18n('picarto_subscription_anonymous', args: {'channel': channel, 'months': months});
+    return i18n('picarto_subscription', args: {'name': sender, 'channel': channel, 'months': months});
   }
 
   static LiveMessage _notice(String text) => LiveMessage(

@@ -166,14 +166,13 @@ class ThemeSettingsPage extends GetView<SettingsService> {
   }
 
   Future<bool> colorPickerDialog(BuildContext context) async {
-    final bool isZh = Get.locale?.languageCode == 'zh';
     final initialColor = SettingsService.to.theme.themeColor;
     return showAppColorPickerDialog(
       context: context,
       initialColor: initialColor,
       title: i18n('theme_color'),
       enableOpacity: false,
-      labels: buildAppColorPickerLabels(translate: (key) => i18n(key), isChinese: isZh, enableOpacity: false),
+      labels: buildAppColorPickerLabels(translate: (key) => i18n(key), enableOpacity: false),
       customColorSwatchesAndNames: AppConsts.colorsNameMap,
       onColorChanged: (Color color) {
         // The app root rebuilds both themes from this value.

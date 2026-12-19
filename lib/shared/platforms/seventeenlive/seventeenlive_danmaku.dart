@@ -8,6 +8,7 @@ import 'package:pure_live/core/network/http_client.dart';
 import 'package:pure_live/core/network/web_socket_util.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
 import 'package:pure_live/shared/platforms/seventeenlive/seventeenlive_api.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class SeventeenLiveDanmakuArgs {
   const SeventeenLiveDanmakuArgs({required this.roomId});
@@ -41,7 +42,7 @@ class SeventeenLiveDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! SeventeenLiveDanmakuArgs || args.roomId.trim().isEmpty) {
-      onClose?.call('17LIVE：没有可用的房间');
+      onClose?.call(i18n('danmaku_status_no_room', args: {'site': i18n('site_17live')}));
       return;
     }
     _args = args;
@@ -75,7 +76,7 @@ class SeventeenLiveDanmaku extends LiveDanmaku {
           final token = await _requestToken(generation);
           if (!_running || generation != _generation) return;
           if (token == null) {
-            onClose?.call('17LIVE：拿不到聊天令牌');
+            onClose?.call(i18n('danmaku_status_no_token', args: {'site': i18n('site_17live')}));
             return;
           }
           _token = token;
@@ -86,7 +87,7 @@ class SeventeenLiveDanmaku extends LiveDanmaku {
       } catch (error) {
         if (generation != _generation) return;
         CoreLog.error('17LIVE chat failed: $error');
-        onReconnect?.call('17LIVE 弹幕连接失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_17live')}));
         attempt++;
       }
       if (!_running || generation != _generation) return;
@@ -108,7 +109,7 @@ class SeventeenLiveDanmaku extends LiveDanmaku {
     if (response is! Map) return null;
     final provider = response['provider'];
     if (provider != _ablyProvider) {
-      onClose?.call('17LIVE：平台把聊天换成了别的推送服务（provider ${provider ?? '空'}）');
+      onClose?.call(i18n('seventeenlive_danmaku_provider_changed', args: {'detail': '${provider ?? '-'}'}));
       return null;
     }
     final token = response['token']?.toString().trim() ?? '';
@@ -142,7 +143,7 @@ class SeventeenLiveDanmaku extends LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call('与服务器断开连接，正在尝试重连');
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (error) {
         if (generation != _generation) return;

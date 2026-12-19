@@ -9,6 +9,7 @@ import 'package:pure_live/core/network/web_socket_util.dart';
 import 'package:pure_live/shared/platforms/live_danmaku.dart';
 import 'package:pure_live/shared/platforms/looklive/look_live_danmaku.dart';
 import 'package:pure_live/shared/platforms/looklive/look_live_api.dart';
+import 'package:pure_live/core/utils/i18n.dart';
 
 class LookLiveDanmaku extends LiveDanmaku {
   LookLiveDanmaku();
@@ -27,14 +28,14 @@ class LookLiveDanmaku extends LiveDanmaku {
   static const Duration _joinTimeout = Duration(seconds: 10);
   static const Set<int> _retriedRefusals = <int>{408, 415, 500, 503};
   static const int _maxRefusals = 3;
-  static const List<String> _kickReasons = <String>[
-    '',
-    '聊天室已关闭',
-    '被主播或管理员请出',
-    '账号在其他地方登录',
-    '静默重连',
-    '已被拉黑',
-  ];
+  /// Why the server ended the chat; 4 (a silent reconnect) never reaches here.
+  static String _kickReason(int reason) => switch (reason) {
+    1 => i18n('looklive_kick_closed'),
+    2 => i18n('looklive_kick_removed'),
+    3 => i18n('looklive_kick_elsewhere'),
+    5 => i18n('looklive_kick_blocked'),
+    _ => '$reason',
+  };
   static final RegExp _packet = RegExp(r'^([^:]+):([0-9]+)?(\+)?:([^:]+)?:?([\s\S]*)$');
 
   LookLiveDanmakuArgs? _args;
@@ -57,7 +58,7 @@ class LookLiveDanmaku extends LiveDanmaku {
   @override
   Future start(dynamic args) async {
     if (args is! LookLiveDanmakuArgs || args.roomId.trim().isEmpty) {
-      onClose?.call('LOOK Live：没有可用的房间');
+      onClose?.call(i18n('danmaku_status_no_room', args: {'site': i18n('site_looklive')}));
       return;
     }
     _args = args;
@@ -95,7 +96,7 @@ class LookLiveDanmaku extends LiveDanmaku {
         final servers = await _chatServers(generation);
         if (!_running || generation != _generation) return;
         if (servers.isEmpty) {
-          onClose?.call('LOOK Live：拿不到聊天服务器');
+          onClose?.call(i18n('danmaku_status_no_server', args: {'site': i18n('site_looklive')}));
           return;
         }
         final server = servers[attempt % servers.length];
@@ -104,7 +105,7 @@ class LookLiveDanmaku extends LiveDanmaku {
       } catch (error) {
         if (generation != _generation) return;
         CoreLog.error('LOOK Live chat failed: $error');
-        onReconnect?.call('LOOK Live 弹幕连接失败，正在重试');
+        onReconnect?.call(i18n('danmaku_status_retrying', args: {'site': i18n('site_looklive')}));
         attempt++;
       }
       if (!_running || generation != _generation) return;
@@ -158,7 +159,7 @@ class LookLiveDanmaku extends LiveDanmaku {
       onReconnect: () {
         if (generation != _generation) return;
         markDisconnected();
-        onReconnect?.call('与服务器断开连接，正在尝试重连');
+        onReconnect?.call(i18n('danmaku_status_reconnecting'));
       },
       onClose: (error) {
         if (generation != _generation) return;
@@ -334,8 +335,8 @@ class LookLiveDanmaku extends LiveDanmaku {
           if (!ended.isCompleted) ended.complete();
           return;
         }
-        final name = reason > 0 && reason < _kickReasons.length ? _kickReasons[reason] : '$reason';
-        onClose?.call('LOOK Live 聊天结束：$name');
+        final name = _kickReason(reason);
+        onClose?.call(i18n('danmaku_status_ended', args: {'site': i18n('site_looklive'), 'detail': name}));
         if (!ended.isCompleted) ended.complete();
         break;
       case (13, 7):
@@ -354,7 +355,7 @@ class LookLiveDanmaku extends LiveDanmaku {
       if (!ended.isCompleted) ended.complete();
       return;
     }
-    onClose?.call('LOOK Live 登录被拒：$code');
+    onClose?.call(i18n('danmaku_status_login_refused_detail', args: {'site': i18n('site_looklive'), 'detail': '$code'}));
     if (!ended.isCompleted) ended.complete();
   }
 

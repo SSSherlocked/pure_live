@@ -840,7 +840,7 @@ jobs:
           BUILT: >-
             ${{ inputs.build_android && 'android,' || '' }}${{ inputs.build_windows && 'windows,' || '' }}${{ inputs.build_linux && 'linux,' || '' }}${{ inputs.build_macos && 'macos,' || '' }}${{ inputs.build_ios && 'ios' || '' }}
         run: python3 tool/release_version.py feed --built "$BUILT"
-      # The same index the scheduled 更新历史发布数据 workflow writes.
+      # The same index the manually run 更新发布历史 workflow writes.
       - name: Update assets/releases.json
         env:
           GITHUB_TOKEN: ${{ github.token }}

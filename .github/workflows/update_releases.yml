@@ -3,10 +3,6 @@ name: 更新发布历史
 on:
   workflow_dispatch:
 
-  schedule:
-    # 每 48 小时执行一次
-    - cron: '0 0 */2 * *'
-
 permissions:
   contents: read
 

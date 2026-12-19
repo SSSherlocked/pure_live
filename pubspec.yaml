@@ -51,7 +51,6 @@ dependencies:
   webdav_client: ^1.2.2 # WebDAV文件存储客户端
 
   win32_registry: ^3.0.3
-  best_form_validator: ^1.4.0
   loading_animation_widget: ^1.3.0
   # 本地引擎仓库（与下面 F:/media_core 同款绝对路径依赖）：本仓用到了它 0.0.8 上
   # 新增的宿主撤回接口 `BarrageController.retractWhere`（弹幕撤回要按条撤下已上屏

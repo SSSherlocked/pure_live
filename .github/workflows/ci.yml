@@ -103,7 +103,19 @@ jobs:
           path: .dart_tool
           key: dart-tool-${{ runner.os }}-${{ matrix.task }}-${{ hashFiles('pubspec.lock', '.fvmrc') }}
       - name: Resolve packages
-        run: flutter pub get --enforce-lockfile
+        shell: bash
+        run: |
+          set +e -o pipefail
+          flutter pub get --enforce-lockfile 2>&1 | tee "$RUNNER_TEMP/pub-get.log"
+          status=${PIPESTATUS[0]}
+          # Name the packages pubspec.lock no longer satisfies as annotations,
+          # so they can be read without the log.
+          if [[ "$status" -ne 0 ]]; then
+            grep -E '^[<>+*-] ' "$RUNNER_TEMP/pub-get.log" | head -n 20 | while IFS= read -r line; do
+              echo "::error title=pubspec.lock::${line}"
+            done
+          fi
+          exit "$status"
       - name: Generate production AppConfig
         run: |
           dart run enven \
@@ -143,7 +155,19 @@ jobs:
           cache: gradle
       - uses: ./.github/actions/setup-flutter
       - name: Resolve packages
-        run: flutter pub get --enforce-lockfile
+        shell: bash
+        run: |
+          set +e -o pipefail
+          flutter pub get --enforce-lockfile 2>&1 | tee "$RUNNER_TEMP/pub-get.log"
+          status=${PIPESTATUS[0]}
+          # Name the packages pubspec.lock no longer satisfies as annotations,
+          # so they can be read without the log.
+          if [[ "$status" -ne 0 ]]; then
+            grep -E '^[<>+*-] ' "$RUNNER_TEMP/pub-get.log" | head -n 20 | while IFS= read -r line; do
+              echo "::error title=pubspec.lock::${line}"
+            done
+          fi
+          exit "$status"
       - name: Generate production AppConfig
         run: |
           dart run enven \

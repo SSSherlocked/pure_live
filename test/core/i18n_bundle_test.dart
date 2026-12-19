@@ -39,10 +39,11 @@ Set<String> _literalKeysInLib() {
 void main() {
   final zh = _bundle('assets/translations/zh.json');
   final en = _bundle('assets/translations/en.json');
+  final de = _bundle('assets/translations/de.json');
 
   // `count_wan` / `count_k` 是按包分工的单位键：`readableCount` 用 i18nExists
   // 选分支，中文包只带「万」、其它包只带 K。两处断言都要放行这一对，
-  // 否则"每个被引用的键两个包都有"会和这个设计打架。
+  // 否则"每个被引用的键每个包都有"会和这个设计打架。
   const bundleSpecific = <String>{'count_wan', 'count_k'};
 
   group('语言包', () {
@@ -52,6 +53,25 @@ void main() {
 
       expect(onlyZh, isEmpty, reason: 'en 缺这些键，英文界面会把键名画出来');
       expect(onlyEn, isEmpty, reason: 'zh 缺这些键，中文界面会把键名画出来');
+    });
+
+    test('德语包与英文包键集一致', () {
+      // 德语和英文一样只带 K，所以这里不需要放行那一对单位键。
+      expect(en.keys.toSet().difference(de.keys.toSet()), isEmpty, reason: 'de 缺这些键，德语界面会把键名画出来');
+      expect(de.keys.toSet().difference(en.keys.toSet()), isEmpty, reason: 'de 多出这些键，其它语言没有对应文案');
+    });
+
+    test('德语包的占位符与中文包一致', () {
+      // 占位符写错不会报错，界面上会原样画出 "{name}"。
+      final placeholder = RegExp(r'\{[^{}]*\}');
+      List<String> placeholders(Object? text) =>
+          placeholder.allMatches(text.toString()).map((match) => match.group(0)!).toList()..sort();
+
+      final mismatched = <String>[
+        for (final key in de.keys)
+          if (zh.containsKey(key) && placeholders(de[key]).join() != placeholders(zh[key]).join()) key,
+      ];
+      expect(mismatched, isEmpty, reason: '这些键的 {占位符} 与中文包不一致');
     });
 
     test('源码里写死的键两个包都有', () {

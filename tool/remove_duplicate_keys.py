@@ -29,5 +29,5 @@ if __name__ == "__main__":
 
     translations_dir = project_dir / "assets" / "translations"
 
-    remove_duplicate_keys(translations_dir / "zh.json")
-    remove_duplicate_keys(translations_dir / "en.json")
+    for bundle in sorted(translations_dir.glob("*.json")):
+        remove_duplicate_keys(bundle)

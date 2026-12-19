@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:pure_live/core/widgets/app_toast.dart';
 import 'package:pure_live/core/index.dart';
 import 'package:pure_live/core/logging/app_log.dart';
+import 'package:pure_live/core/consts/app_consts.dart';
 import 'package:pure_live/app/router/app_pages.dart';
 import 'package:pure_live/app/shell/app_shell.dart';
 import 'package:pure_live/core/platform/file_utils.dart';
@@ -48,9 +49,11 @@ void main(List<String> args) async {
   WidgetsBinding.instance.addPostFrameCallback((_) => StartupTrace.mark('first frame'));
   runApp(
     EasyLocalization(
-      supportedLocales: const [Locale('en'), Locale('zh')],
+      // With no language picked in the settings the device's is used when the
+      // app has it, and English otherwise.
+      supportedLocales: AppConsts.languages.values.toList(),
       path: 'assets/translations',
-      fallbackLocale: const Locale('zh'),
+      fallbackLocale: AppConsts.languages[AppConsts.fallbackLanguageName]!,
       assetLoader: const RootBundleAssetLoader(),
       child: MyApp(),
     ),

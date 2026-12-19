@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:pure_live/core/index.dart';
 import 'package:pure_live/core/consts/app_consts.dart';
@@ -12,7 +13,11 @@ import 'package:pure_live/core/storage/hive_pref_util.dart';
 
 class ThemeSettingsController extends GetxController {
   static const String defaultThemeModeName = 'System';
-  static const String defaultLanguageName = '简体中文';
+
+  /// The device's language when the app is translated into it, English
+  /// otherwise: the same pick EasyLocalization makes at launch while no
+  /// language has been chosen in the settings.
+  static String get defaultLanguageName => AppConsts.languageNameFor(PlatformDispatcher.instance.locale);
   static const double defaultSpacing = 6;
   static const double minSpacing = 0;
   static const double maxSpacing = 64;

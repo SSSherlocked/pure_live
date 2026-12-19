@@ -29,7 +29,25 @@ class AppConsts {
     "Light": "theme_mode_light",
   };
 
-  static const Map<String, Locale> languages = {"English": Locale('en'), "简体中文": Locale('zh')};
+  /// The languages the app is translated into, by the name each one is listed
+  /// under in 设置 › 语言. `assets/translations/` has one bundle per entry.
+  static const Map<String, Locale> languages = {
+    fallbackLanguageName: Locale('en'),
+    "Deutsch": Locale('de'),
+    "简体中文": Locale('zh'),
+  };
+
+  /// What a device in a language the app has no bundle for starts in.
+  static const String fallbackLanguageName = "English";
+
+  /// The language a device set to [device] starts in until one is picked in
+  /// the settings: its own when the app has it, English otherwise.
+  static String languageNameFor(Locale device) {
+    for (final entry in languages.entries) {
+      if (entry.value.languageCode == device.languageCode) return entry.key;
+    }
+    return fallbackLanguageName;
+  }
 
   // Video fit values and labels share one ordered source because the stored
   // setting is an index into this list.

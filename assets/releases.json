@@ -1,5 +1,61 @@
 [
   {
+    "version": "3.5.7",
+    "title": "v3.5.7",
+    "date": "2026-12-26",
+    "github": "https://github.com/SSSherlocked/pure_live/releases/tag/v3.5.7",
+    "author": {
+      "name": "github-actions[bot]",
+      "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "profile": "https://github.com/apps/github-actions"
+    },
+    "changelog": "#### 🌐 语言\n\n- **新增德语界面**：「设置 › 通用 › 切换语言」里多了「Deutsch」，全部界面文案都有德语翻译。\n- **默认语言跟随设备**：还没在设置里选过语言时，设备语言是中文、英文或德语就用对应的语言，其他语言用英文（之前一律回到中文）。iPhone、iPad 和 Mac 上也声明了这三种语言，系统语言能被正确识别。\n- **更多界面文字跟随语言**：弹幕连接状态提示（断线重连、连接失败、登录被拒等）、虎牙、快手和 SOOP 的顶层分区名、Picarto 的打赏与订阅提示、主题颜色选择器的标签、网络请求错误提示，之前固定显示中文，现在跟随所选语言。弹幕里没有昵称的用户统一显示为「匿名用户」。\n\n#### 🎬 直播间\n\n- **付费留言按付款时间排列**：付费留言之前按收到的先后排，而每条显示多久取决于金额（斗鱼 10 鱼翅的高能弹幕 30 秒，100 元的 300 秒），列表里的倒计时于是长短交错，看起来很乱。现在最新付款的在最上面，往下依次更早。",
+    "files": [
+      {
+        "name": "PureLive-3.5.7-Android-arm64-v8a",
+        "size": "119.39mb",
+        "downloads": 0,
+        "url": "https://github.com/SSSherlocked/pure_live/releases/download/v3.5.7/PureLive-3.5.7-Android-arm64-v8a.apk"
+      },
+      {
+        "name": "PureLive-3.5.7-Linux-x64.deb",
+        "size": "41.91mb",
+        "downloads": 0,
+        "url": "https://github.com/SSSherlocked/pure_live/releases/download/v3.5.7/PureLive-3.5.7-Linux-x64.deb"
+      },
+      {
+        "name": "PureLive-3.5.7-Linux-x64.tar.gz",
+        "size": "50.26mb",
+        "downloads": 0,
+        "url": "https://github.com/SSSherlocked/pure_live/releases/download/v3.5.7/PureLive-3.5.7-Linux-x64.tar.gz"
+      },
+      {
+        "name": "PureLive-3.5.7-Linux-x64.zip",
+        "size": "50.28mb",
+        "downloads": 0,
+        "url": "https://github.com/SSSherlocked/pure_live/releases/download/v3.5.7/PureLive-3.5.7-Linux-x64.zip"
+      },
+      {
+        "name": "PureLive-3.5.7-MacOS-AppleSilicon.zip",
+        "size": "42.23mb",
+        "downloads": 0,
+        "url": "https://github.com/SSSherlocked/pure_live/releases/download/v3.5.7/PureLive-3.5.7-MacOS-AppleSilicon.zip"
+      },
+      {
+        "name": "PureLive-3.5.7-MacOS-Intel.zip",
+        "size": "44.97mb",
+        "downloads": 0,
+        "url": "https://github.com/SSSherlocked/pure_live/releases/download/v3.5.7/PureLive-3.5.7-MacOS-Intel.zip"
+      },
+      {
+        "name": "PureLive-3.5.7-Windows-x64.zip",
+        "size": "60.67mb",
+        "downloads": 0,
+        "url": "https://github.com/SSSherlocked/pure_live/releases/download/v3.5.7/PureLive-3.5.7-Windows-x64.zip"
+      }
+    ]
+  },
+  {
     "version": "3.5.6",
     "title": "v3.5.6",
     "date": "2026-10-22",
@@ -14,7 +70,7 @@
       {
         "name": "PureLive-3.5.6-Android-arm64-v8a",
         "size": "119.34mb",
-        "downloads": 4,
+        "downloads": 5,
         "url": "https://github.com/SSSherlocked/pure_live/releases/download/v3.5.6/PureLive-3.5.6-Android-arm64-v8a.apk"
       },
       {
@@ -50,7 +106,7 @@
       {
         "name": "PureLive-3.5.6-MacOS-AppleSilicon.zip",
         "size": "42.19mb",
-        "downloads": 0,
+        "downloads": 1,
         "url": "https://github.com/SSSherlocked/pure_live/releases/download/v3.5.6/PureLive-3.5.6-MacOS-AppleSilicon.zip"
       },
       {
